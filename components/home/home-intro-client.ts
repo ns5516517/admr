@@ -6,22 +6,8 @@ const easeOut = [0.23, 1, 0.32, 1] as const;
 const morphEase = [0.77, 0, 0.175, 1] as const;
 const scrollThreshold = 0.07;
 
-function enablePageScrolling(preference: MediaQueryList) {
-	let lenis: Lenis | undefined;
-	const settleScrollForControl = (event: Event) => {
-		if (lenis?.isScrolling !== "smooth" || !(event.target instanceof Element)) return;
-		if (event.target.closest("form, [data-lenis-prevent]")) {
-			lenis.scrollTo(lenis.actualScroll, { immediate: true });
-		}
-	};
-	const update = () => {
-		lenis?.destroy();
-		lenis = preference.matches ? undefined : new Lenis({ autoRaf: true });
-	};
-	update();
-	document.addEventListener("pointerdown", settleScrollForControl, { capture: true });
-	document.addEventListener("focusin", settleScrollForControl);
-	preference.addEventListener("change", update);
+function notifyIntroDone() {
+	window.dispatchEvent(new Event("admr:home-intro-done"));
 }
 
 function startHomeIntro() {
@@ -29,7 +15,7 @@ function startHomeIntro() {
 	const preference = matchMedia(homeIntroReducedMotion);
 
 	if (!root.hasAttribute("data-home-intro-pending")) {
-		enablePageScrolling(preference);
+		notifyIntroDone();
 		return;
 	}
 
@@ -45,7 +31,7 @@ function startHomeIntro() {
 
 	if (!dialog || !scroll || !content || !loader || !wordmark || !position || !mark || !cue || !button || preference.matches || typeof dialog.showModal !== "function") {
 		root.removeAttribute("data-home-intro-pending");
-		enablePageScrolling(preference);
+		notifyIntroDone();
 		return;
 	}
 
@@ -78,7 +64,7 @@ function startHomeIntro() {
 		scroll.dataset.phase = "finished";
 		dialog.close();
 		document.getElementById("site-content")?.focus({ preventScroll: true });
-		enablePageScrolling(preference);
+		notifyIntroDone();
 	};
 
 	const scaleMark = (value: number) => {

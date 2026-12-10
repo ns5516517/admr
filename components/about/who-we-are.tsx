@@ -8,10 +8,10 @@ export default function WhoWeAre() {
 			aria-labelledby="who-we-are-heading"
 			className="relative bg-surface text-foreground pt-10 md:pt-14 lg:pt-16 xl:pt-20"
 		>
-			<div
+			{/* <div
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-background md:h-14 lg:h-16"
-			/>
+			/> */}
 			<div className="container relative mx-auto flex flex-col items-center gap-8 px-3 md:gap-10 lg:gap-12">
 				<div className="flex max-w-3xl flex-col items-center gap-4 text-center">
 					<SectionHeading as="h1" id="who-we-are-heading" highlight="Are">
