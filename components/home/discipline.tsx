@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import dis from "@/public/dis.webp";
 import SectionHeader from "../shared/section-title";
+import SectionHeading from "../shared/section-heading";
 import SectionImg from "../shared/section-img";
 
 const Discipline = () => {
@@ -25,10 +26,9 @@ const Discipline = () => {
 							<Dot className="stroke-10" />
 							MULTI-AXIS 3D GYROSCOPE ACTIVE
 						</Badge> */}
-						<h3 className="font-extrabold 2xl:text-6xl xl:text-5xl lg:text-4xl md:text-3xl text-2xl text-secondary text-center">
-							Four Disciplines.{" "}
-							<span className="italic text-primary">Unified Mastery.</span>
-						</h3>
+						<SectionHeading as="h3" highlight="Unified Mastery.">
+							Four Disciplines.
+						</SectionHeading>
 						<p className="xl:text-2xl lg:text-xl md:text-lg font-normal text-accent-foreground max-w-182.5 text-center">
 							Bridging traditional heavyweight release channels with algorithmic
 							digital targeting and strategic authority engineering.

@@ -97,7 +97,7 @@ function SocialIcons() {
 export default function SiteHeader() {
 	const [open, setOpen] = useState(false);
 	return (
-		<header className="dark relative z-10 flex h-16 shrink-0 items-center justify-between border-t-2 border-secondary-foreground bg-background bg-linear-to-r from-primary/25 via-background to-background px-2 text-foreground sm:px-3">
+		<header className="dark absolute w-full z-10 flex h-16 shrink-0 items-center justify-between px-2 text-foreground sm:px-3">
 			<div className="flex items-center gap-2 sm:gap-3">
 				<Sheet open={open} onOpenChange={setOpen}>
 					<SheetTrigger
