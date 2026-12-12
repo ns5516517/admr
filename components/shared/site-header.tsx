@@ -19,7 +19,7 @@ const links = [
 	{ label: "Releasing Agency", href: "/#releasing-agency" },
 	{ label: "Media PR", href: "/#media-pr" },
 	{ label: "Locations", href: "/contact#locations-heading" },
-	{ label: "Start a Campaign", href: "/#campaign-heading" },
+	{ label: "Start a Campaign", href: "/contact#campaign-heading" },
 ];
 
 function SocialIcons() {

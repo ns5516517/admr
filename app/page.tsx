@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Agency from "@/components/home/agency";
 import Banner from "@/components/home/banner";
-import Campaign from "@/components/home/campaign";
 import Choose from "@/components/home/choose";
 import Discipline from "@/components/home/discipline";
 import HomeIntro from "@/components/home/home-intro";
@@ -46,7 +45,6 @@ export default function Home() {
 			<Choose />
 			</div>
 			<Locations />
-			<Campaign />
 		</>
 	);
 }

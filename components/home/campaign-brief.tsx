@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field, FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
 	Select,
 	SelectContent,
@@ -14,84 +15,251 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Send } from "lucide-react";
 
-const industries = [
-	{ value: "real-estate", label: "Real Estate & Infrastructure" },
-	{ value: "retail", label: "Retail & FMCG" },
-	{ value: "corporate", label: "Corporate Enterprises" },
-	{ value: "healthcare", label: "Healthcare & Pharma" },
-	{ value: "education", label: "Higher Education" },
-	{ value: "hospitality", label: "Hospitality & Luxury" },
-	{ value: "other", label: "Other" },
+const companyTypes = [
+	{ value: "enterprise", label: "Private Enterprise" },
+	{ value: "corporate", label: "Public Corporation" },
+	{ value: "startup", label: "Startup / Scale-up" },
+	{ value: "agency", label: "Agency / Partner" },
+	{ value: "government", label: "Government / PSU" },
+	{ value: "other", label: "Other Organization" },
 ];
 
-const verticals = [
+const markets = [
+	{ value: "india", label: "India" },
+	{ value: "middle-east", label: "Middle East" },
+	{ value: "north-america", label: "North America" },
+	{ value: "europe", label: "Europe" },
+	{ value: "apac", label: "APAC" },
+	{ value: "global", label: "Global / Multi-Market" },
+];
+
+const services = [
+	{ value: "digital-marketing", label: "Digital Marketing" },
 	{ value: "media-buying", label: "Media Buying" },
 	{ value: "releasing-agency", label: "Releasing Agency" },
-	{ value: "digital-marketing", label: "Digital Marketing" },
 	{ value: "media-pr", label: "Media PR" },
+	{ value: "integrated", label: "Full-Stack Mandate" },
 ];
 
-const labelClassName = "text-xs font-bold tracking-wide uppercase";
+const labelClassName =
+	"text-xs font-bold tracking-wide text-foreground uppercase";
 const controlClassName = "w-full min-w-0 rounded-lg border-border bg-muted/50";
 
 export default function CampaignBrief() {
 	return (
-		<Card className="@container/brief min-w-0 rounded-2xl border border-border p-4 shadow-sm sm:p-6 xl:p-8">
-			<form aria-label="Campaign brief" noValidate onSubmit={(event) => event.preventDefault()}>
+		<Card className="@container/brief min-w-0 rounded-2xl border border-border p-4 shadow-xs sm:p-6 xl:p-8 ring-0">
+			<form
+				aria-label="Inquiry form"
+				noValidate
+				onSubmit={(event) => event.preventDefault()}
+			>
 				<FieldGroup className="gap-5">
+					<header className="space-y-1">
+						<h3 className="text-xl font-extrabold text-card-foreground sm:text-2xl">
+							Inquiry form
+						</h3>
+						<p className="text-xs text-accent-foreground">
+							Please provide required details marked with an asterisk (*)
+						</p>
+					</header>
+
 					<div className="grid min-w-0 gap-4 @min-[25rem]/brief:grid-cols-2">
 						<Field className="min-w-0 gap-2">
-							<Label htmlFor="campaign-name" className={labelClassName}>Executive name *</Label>
-							<Input id="campaign-name" autoComplete="name" placeholder="e.g. Marcus Vance" required className={controlClassName} />
+							<Label htmlFor="inquiry-first-name" className={labelClassName}>
+								First name <span className="text-destructive">*</span>
+							</Label>
+							<Input
+								id="inquiry-first-name"
+								autoComplete="given-name"
+								placeholder="e.g. Rahul"
+								required
+								className={controlClassName}
+							/>
 						</Field>
+
 						<Field className="min-w-0 gap-2">
-							<Label htmlFor="campaign-email" className={labelClassName}>Corporate email *</Label>
-							<Input id="campaign-email" type="email" autoComplete="email" placeholder="e.g. m.vance@enterprise.com" required className={controlClassName} />
+							<Label htmlFor="inquiry-last-name" className={labelClassName}>
+								Last name <span className="text-destructive">*</span>
+							</Label>
+							<Input
+								id="inquiry-last-name"
+								autoComplete="family-name"
+								placeholder="e.g. Verma"
+								required
+								className={controlClassName}
+							/>
 						</Field>
+					</div>
+
+					<Field className="min-w-0 gap-2">
+						<Label htmlFor="inquiry-job-title" className={labelClassName}>
+							Job title
+						</Label>
+						<Input
+							id="inquiry-job-title"
+							autoComplete="organization-title"
+							placeholder="e.g. Head of Growth / Media Director"
+							className={controlClassName}
+						/>
+					</Field>
+
+					<div className="grid min-w-0 gap-4 @min-[25rem]/brief:grid-cols-2">
 						<Field className="min-w-0 gap-2">
-							<Label htmlFor="campaign-organization" className={labelClassName}>Company / organization *</Label>
-							<Input id="campaign-organization" autoComplete="organization" placeholder="e.g. Horizon Global Holdings" required className={controlClassName} />
+							<Label htmlFor="inquiry-email" className={labelClassName}>
+								Email address <span className="text-destructive">*</span>
+							</Label>
+							<Input
+								id="inquiry-email"
+								type="email"
+								autoComplete="email"
+								placeholder="name@company.com"
+								required
+								className={controlClassName}
+							/>
 						</Field>
+
 						<Field className="min-w-0 gap-2">
-							<Label id="campaign-industry-label" htmlFor="campaign-industry" className={labelClassName}>Industry sector</Label>
-							<Select items={industries}>
-								<SelectTrigger id="campaign-industry" aria-labelledby="campaign-industry-label" className={controlClassName}>
-									<SelectValue placeholder="Select an industry" />
+							<Label
+								id="inquiry-company-label"
+								htmlFor="inquiry-company"
+								className={labelClassName}
+							>
+								Company name <span className="text-destructive">*</span>
+							</Label>
+							<Select items={companyTypes}>
+								<SelectTrigger
+									id="inquiry-company"
+									aria-labelledby="inquiry-company-label"
+									className={controlClassName}
+								>
+									<SelectValue placeholder="Organization or Entity" />
 								</SelectTrigger>
-								<SelectContent alignItemWithTrigger={false} align="start">
-									{industries.map(({ value, label }) => (
-										<SelectItem key={value} value={value}>{label}</SelectItem>
+								<SelectContent
+									alignItemWithTrigger={false}
+									align="start"
+									className={"p-1.5"}
+								>
+									{companyTypes.map(({ value, label }) => (
+										<SelectItem key={value} value={value}>
+											{label}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</Field>
+
+						<Field className="min-w-0 gap-2">
+							<Label
+								id="inquiry-market-label"
+								htmlFor="inquiry-market"
+								className={labelClassName}
+							>
+								Market <span className="text-destructive">*</span>
+							</Label>
+							<Select items={markets} defaultValue="india">
+								<SelectTrigger
+									id="inquiry-market"
+									aria-labelledby="inquiry-market-label"
+									className={controlClassName}
+								>
+									<SelectValue placeholder="Select market" />
+								</SelectTrigger>
+								<SelectContent
+									alignItemWithTrigger={false}
+									align="start"
+									className={"p-1.5"}
+								>
+									{markets.map(({ value, label }) => (
+										<SelectItem key={value} value={value}>
+											{label}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</Field>
+
+						<Field className="min-w-0 gap-2">
+							<Label
+								id="inquiry-service-label"
+								htmlFor="inquiry-service"
+								className={labelClassName}
+							>
+								Service <span className="text-destructive">*</span>
+							</Label>
+							<Select items={services} defaultValue="digital-marketing">
+								<SelectTrigger
+									id="inquiry-service"
+									aria-labelledby="inquiry-service-label"
+									className={controlClassName}
+								>
+									<SelectValue placeholder="Select service" />
+								</SelectTrigger>
+								<SelectContent
+									alignItemWithTrigger={false}
+									align="start"
+									className={"p-1.5"}
+								>
+									{services.map(({ value, label }) => (
+										<SelectItem key={value} value={value}>
+											{label}
+										</SelectItem>
 									))}
 								</SelectContent>
 							</Select>
 						</Field>
 					</div>
 
-					<FieldSet className="min-w-0">
-						<FieldLegend id="campaign-vertical-label" className="mb-2 text-xs font-bold tracking-wide uppercase data-[variant=legend]:text-xs">
-							Primary media vertical
-						</FieldLegend>
-						<RadioGroup aria-labelledby="campaign-vertical-label" className="grid-cols-2 gap-2 @min-[29rem]/brief:grid-cols-4">
-							{verticals.map(({ value, label }) => (
-								<Label key={value} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/50 px-2.5 py-2 text-xs leading-snug has-data-checked:border-primary has-data-checked:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
-									<RadioGroupItem value={value} className="border-border bg-background after:hidden" />
-									<span>{label}</span>
-								</Label>
-							))}
-						</RadioGroup>
-					</FieldSet>
-
 					<Field className="min-w-0 gap-2">
-						<Label htmlFor="campaign-scope" className={labelClassName}>Campaign scope / strategic objectives</Label>
-						<Textarea id="campaign-scope" placeholder="Provide targets, flight dates, regional priorities, or current media challenges…" className={`${controlClassName} min-h-24 resize-y`} />
+						<Label htmlFor="inquiry-comment" className={labelClassName}>
+							Comment
+						</Label>
+						<Textarea
+							id="inquiry-comment"
+							placeholder="Briefly describe your objectives, targets, or location interests..."
+							className={`${controlClassName} min-h-24 resize-y`}
+						/>
 					</Field>
 
-					<Button type="button" variant="secondary" disabled size="xl" className="w-full rounded-lg whitespace-normal font-bold disabled:opacity-75">
-						Transmit Strategic Brief
-						<Send aria-hidden="true" data-icon="inline-end" />
-					</Button>
+					<div className="flex flex-col gap-3">
+						<Label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed font-normal text-accent-foreground">
+							<Checkbox
+								id="inquiry-marketing-consent"
+								className="mt-0.5 border-border bg-background"
+							/>
+							<span>
+								I would like to receive communications from ADMR and associated
+								agencies for marketing and media releases
+							</span>
+						</Label>
+
+						<Label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed font-normal text-accent-foreground">
+							<Checkbox
+								id="inquiry-privacy-consent"
+								required
+								className="mt-0.5 border-border bg-background"
+							/>
+							<span>
+								I have read and agree to the{" "}
+								<Link
+									href="/privacy-policy"
+									className="font-semibold text-foreground underline underline-offset-4 hover:text-primary"
+								>
+									Privacy Policy
+								</Link>
+							</span>
+						</Label>
+					</div>
+
+					<div className="flex justify-end pt-1">
+						<Button
+							type="submit"
+							size="xl"
+							className="rounded-lg bg-emerald px-8 font-bold tracking-wider text-emerald-foreground uppercase hover:bg-emerald/90"
+						>
+							Send
+						</Button>
+					</div>
 				</FieldGroup>
 			</form>
 		</Card>

@@ -1,28 +1,31 @@
 "use client";
 
-// import createGlobe, { type Globe } from "cobe";
+import createGlobe, { type Globe } from "cobe";
 import {
 	createContext,
 	useContext,
-	// useEffect,
+	useEffect,
 	useRef,
-	// useSyncExternalStore,
+	useSyncExternalStore,
 	type ReactNode,
 } from "react";
 import {
 	motion,
-	// useMotionValue,
+	useMotionValue,
 	useScroll,
 	useTransform,
-	// easeInOut,
-	// transform,
+	easeInOut,
+	transform,
 	type MotionValue,
 } from "motion/react";
 import "./locations-reveal.css";
+import { cn } from "cn";
 
-const Progress = createContext<MotionValue<number> | null>(null);
-/* Desktop globe is temporarily disabled.
-const globeMediaQuery = "(min-width: 48rem)";
+const Progress = createContext<{
+	progress: MotionValue<number>;
+	showGlobe: boolean;
+} | null>(null);
+const globeMediaQuery = "(min-width: 64rem)";
 const subscribeToGlobeViewport = (callback: () => void) => {
 	const media = window.matchMedia(globeMediaQuery);
 	media.addEventListener("change", callback);
@@ -104,13 +107,23 @@ function LocationGlobe({ progress }: { progress: MotionValue<number> }) {
 		if (!element || !surface) return;
 		let globe: Globe | undefined;
 		let repaint = 0;
-		let drag: { id: number; x: number; y: number; phi: number; theta: number; touch: boolean } | undefined;
+		let drag:
+			| {
+					id: number;
+					x: number;
+					y: number;
+					phi: number;
+					theta: number;
+					touch: boolean;
+			  }
+			| undefined;
 		let phiOffset = 0;
 		let thetaOffset = 0;
 		const listeners = new AbortController();
 		const interactive = () => preference.matches || progress.get() >= 0.995;
 		const endDrag = () => {
-			if (drag && surface.hasPointerCapture(drag.id)) surface.releasePointerCapture(drag.id);
+			if (drag && surface.hasPointerCapture(drag.id))
+				surface.releasePointerCapture(drag.id);
 			drag = undefined;
 			element.removeAttribute("data-dragging");
 		};
@@ -163,7 +176,11 @@ function LocationGlobe({ progress }: { progress: MotionValue<number> }) {
 				[0, 0.78, 1.14, 1.14, 1.1, 1.14, 1.14],
 				{ ease: easeInOut },
 			);
-			globe.update({ phi: phi + phiOffset, theta: Math.max(-1.3, Math.min(1.3, theta + thetaOffset)), scale });
+			globe.update({
+				phi: phi + phiOffset,
+				theta: Math.max(-1.3, Math.min(1.3, theta + thetaOffset)),
+				scale,
+			});
 			const visibility = getComputedStyle(document.documentElement);
 			for (const place of places) {
 				const anchor = element.querySelector<HTMLElement>(
@@ -175,7 +192,11 @@ function LocationGlobe({ progress }: { progress: MotionValue<number> }) {
 				if (anchor && label) {
 					label.style.left = anchor.style.left;
 					label.style.top = anchor.style.top;
-					label.style.visibility = visibility.getPropertyValue(`--cobe-visible-${place.id}`).trim() ? "visible" : "hidden";
+					label.style.visibility = visibility
+						.getPropertyValue(`--cobe-visible-${place.id}`)
+						.trim()
+						? "visible"
+						: "hidden";
 				}
 			}
 		};
@@ -227,32 +248,71 @@ function LocationGlobe({ progress }: { progress: MotionValue<number> }) {
 			repaint = window.setTimeout(draw, 250);
 		};
 		initialize();
-		surface.addEventListener("pointerdown", (event) => {
-			if (!interactive() || !element.hasAttribute("data-webgl-ready") || !event.isPrimary || event.button !== 0) return;
-			drag = { id: event.pointerId, x: event.clientX, y: event.clientY, phi: phiOffset, theta: thetaOffset, touch: event.pointerType === "touch" };
-			surface.setPointerCapture(event.pointerId);
-			element.setAttribute("data-dragging", "");
-		}, { signal: listeners.signal });
-		surface.addEventListener("pointermove", (event) => {
-			if (!drag || drag.id !== event.pointerId) return;
-			phiOffset = drag.phi + (event.clientX - drag.x) / 240;
-			if (!drag.touch) thetaOffset = Math.max(-1.7, Math.min(0.8, drag.theta + (event.clientY - drag.y) / 300));
-			draw();
-		}, { signal: listeners.signal });
+		surface.addEventListener(
+			"pointerdown",
+			(event) => {
+				if (
+					!interactive() ||
+					!element.hasAttribute("data-webgl-ready") ||
+					!event.isPrimary ||
+					event.button !== 0
+				)
+					return;
+				drag = {
+					id: event.pointerId,
+					x: event.clientX,
+					y: event.clientY,
+					phi: phiOffset,
+					theta: thetaOffset,
+					touch: event.pointerType === "touch",
+				};
+				surface.setPointerCapture(event.pointerId);
+				element.setAttribute("data-dragging", "");
+			},
+			{ signal: listeners.signal },
+		);
+		surface.addEventListener(
+			"pointermove",
+			(event) => {
+				if (!drag || drag.id !== event.pointerId) return;
+				phiOffset = drag.phi + (event.clientX - drag.x) / 240;
+				if (!drag.touch)
+					thetaOffset = Math.max(
+						-1.7,
+						Math.min(0.8, drag.theta + (event.clientY - drag.y) / 300),
+					);
+				draw();
+			},
+			{ signal: listeners.signal },
+		);
 		for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
 			surface.addEventListener(name, endDrag, { signal: listeners.signal });
 		}
-		surface.addEventListener("keydown", (event) => {
-			if (!interactive()) return;
-			if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(event.key)) return;
-			event.preventDefault();
-			if (event.key === "Home") { phiOffset = 0; thetaOffset = 0; }
-			if (event.key === "ArrowLeft") phiOffset -= 0.1;
-			if (event.key === "ArrowRight") phiOffset += 0.1;
-			if (event.key === "ArrowUp") thetaOffset = Math.max(-1.7, thetaOffset - 0.1);
-			if (event.key === "ArrowDown") thetaOffset = Math.min(0.8, thetaOffset + 0.1);
-			draw();
-		}, { signal: listeners.signal });
+		surface.addEventListener(
+			"keydown",
+			(event) => {
+				if (!interactive()) return;
+				if (
+					!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(
+						event.key,
+					)
+				)
+					return;
+				event.preventDefault();
+				if (event.key === "Home") {
+					phiOffset = 0;
+					thetaOffset = 0;
+				}
+				if (event.key === "ArrowLeft") phiOffset -= 0.1;
+				if (event.key === "ArrowRight") phiOffset += 0.1;
+				if (event.key === "ArrowUp")
+					thetaOffset = Math.max(-1.7, thetaOffset - 0.1);
+				if (event.key === "ArrowDown")
+					thetaOffset = Math.min(0.8, thetaOffset + 0.1);
+				draw();
+			},
+			{ signal: listeners.signal },
+		);
 		const resize = new ResizeObserver(initialize);
 		resize.observe(element);
 		const unsubscribe = progress.on("change", draw);
@@ -293,7 +353,11 @@ function LocationGlobe({ progress }: { progress: MotionValue<number> }) {
 			role="group"
 			aria-label="Globe showing Noida in Uttar Pradesh, Lucknow, and Ahmedabad"
 		>
-			<canvas ref={canvas} role="img" aria-label="Rotate globe by dragging or using arrow keys. Press Home to reset the view." />
+			<canvas
+				ref={canvas}
+				role="img"
+				aria-label="Rotate globe by dragging or using arrow keys. Press Home to reset the view."
+			/>
 			{places.map((place) => (
 				<GlobeLabel key={place.id} place={place} progress={progress} />
 			))}
@@ -304,30 +368,34 @@ function LocationGlobe({ progress }: { progress: MotionValue<number> }) {
 	);
 }
 
-*/
-
-export function LocationsReveal({ children }: { children: ReactNode }) {
-	/*
-	const showGlobe = useSyncExternalStore(subscribeToGlobeViewport, hasGlobeViewport, serverGlobeViewport);
+export function LocationsReveal({
+	children,
+	labelledBy = "campaign-heading",
+}: {
+	children: ReactNode;
+	labelledBy?: string;
+}) {
+	const showGlobe = useSyncExternalStore(
+		subscribeToGlobeViewport,
+		hasGlobeViewport,
+		serverGlobeViewport,
+	);
 	const section = useRef<HTMLElement>(null);
 	const cards = useRef<HTMLDivElement>(null);
 	const finalY = useMotionValue(0);
 	const initialY = useMotionValue(0);
 	const compactTimeline = useMotionValue(false);
-	*/
 	const track = useRef<HTMLDivElement>(null);
 	const { scrollYProgress } = useScroll({
 		target: track,
 		offset: ["start 55%", "end start"],
 	});
-	// Start directly with the heading and card reveal stages while the globe is disabled.
-	const progress = useTransform(scrollYProgress, [0, 1], [0.68, 1]);
-	const headingOpacity = useTransform(progress, [0.68, 0.8], [0, 1]);
 
-	/*
-	const progress = useTransform(() => compactTimeline.get()
-		? transform(scrollYProgress.get(), [0, 1], [0.68, 1])
-		: scrollYProgress.get());
+	const progress = useTransform(() =>
+		compactTimeline.get()
+			? transform(scrollYProgress.get(), [0, 1], [0.68, 1])
+			: scrollYProgress.get(),
+	);
 
 	const y = useTransform(() =>
 		transform(
@@ -344,9 +412,11 @@ export function LocationsReveal({ children }: { children: ReactNode }) {
 		if (!element || !content) return;
 		const measure = () => {
 			const width = Math.min(element.clientWidth, 1200);
-			const compact = window.matchMedia("(max-width: 47.999rem)").matches;
+			const compact = window.matchMedia("(max-width: 63.999rem)").matches;
 			compactTimeline.set(compact);
-			initialY.set(compact ? 16 : Math.max(0, (window.innerHeight - width) / 2));
+			initialY.set(
+				compact ? 16 : Math.max(0, (window.innerHeight - width) / 2),
+			);
 			finalY.set(content.offsetHeight);
 		};
 		measure();
@@ -359,12 +429,12 @@ export function LocationsReveal({ children }: { children: ReactNode }) {
 			window.removeEventListener("resize", measure);
 		};
 	}, [compactTimeline, finalY, initialY]);
-	*/
 
 	return (
-		<Progress.Provider value={progress}>
+		<Progress.Provider value={{ progress, showGlobe }}>
 			<section
-				aria-labelledby="locations-heading"
+				ref={section}
+				aria-labelledby={labelledBy}
 				className="locations-reveal relative bg-surface"
 				data-locations-motion=""
 			>
@@ -374,50 +444,78 @@ export function LocationsReveal({ children }: { children: ReactNode }) {
 					className="locations-reveal-track"
 				/>
 				<div className="locations-reveal-stage">
-					<div className="locations-reveal-cards">
-						<motion.header
-							className="locations-heading locations-final mx-auto flex max-w-3xl flex-col gap-3 px-2.5 pt-6 text-center sm:gap-4 md:pt-8 lg:pt-12 xl:pt-16 2xl:pt-20"
-							style={{ opacity: headingOpacity }}
-						>
-							<h2
-								id="locations-heading"
-								className="text-2xl leading-tight font-extrabold tracking-tight text-secondary md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl"
-							>
-								Strategic Locations{" "}
-								<span className="text-primary">Across India</span>
-							</h2>
-							<p className="text-base leading-relaxed text-foreground md:text-lg">
-								Unified physical infrastructure powering integrated media
-								buying, multi-city releasing, and PR across key enterprise and
-								growth corridors.
-							</p>
-						</motion.header>
+					<div ref={cards} className="locations-reveal-cards">
 						{children}
 					</div>
-					{/*
 					<div className="locations-globe-space" aria-hidden="true" />
 					<motion.div className="locations-globe-position" style={{ y }}>
 						{showGlobe && <LocationGlobe progress={progress} />}
 					</motion.div>
-					*/}
 				</div>
 				<div className="locations-reveal-runway" aria-hidden="true" />
-				<noscript><style>{".locations-reveal .locations-final { opacity: 1 !important; } .locations-reveal .locations-placeholder, .locations-reveal .locations-globe-space, .locations-reveal .locations-reveal-runway { display: none; } .locations-reveal .locations-reveal-stage { position: relative; }"}</style></noscript>
+				<noscript>
+					<style>
+						{
+							".locations-reveal .locations-final { opacity: 1 !important; } .locations-reveal .locations-placeholder, .locations-reveal .locations-globe-space, .locations-reveal .locations-reveal-runway { display: none; } .locations-reveal .locations-reveal-stage { position: relative; }"
+						}
+					</style>
+				</noscript>
 			</section>
 		</Progress.Provider>
+	);
+}
+
+function CompactScrollCard({
+	className = "",
+	showBackground = false,
+	children,
+}: {
+	className?: string;
+	showBackground?: boolean;
+	children: ReactNode;
+}) {
+	const cardRef = useRef<HTMLDivElement>(null);
+	const { scrollYProgress } = useScroll({
+		target: cardRef,
+		offset: ["start 92%", "start 60%"],
+	});
+	const shellOpacity = useTransform(scrollYProgress, [0, 0.3], [0, 1]);
+	const opacity = useTransform(scrollYProgress, [0.35, 1], [0, 1]);
+
+	return (
+		<motion.div
+			ref={cardRef}
+			className={`locations-card-shell grid min-w-0 ${className}`}
+			style={{ opacity: shellOpacity }}
+		>
+			<motion.div
+				className="locations-final relative z-1 col-start-1 row-start-1 grid min-w-0"
+				style={{ opacity }}
+			>
+				{children}
+			</motion.div>
+			{showBackground && (
+				<div
+					aria-hidden="true"
+					className="locations-placeholder pointer-events-none col-start-1 row-start-1 rounded-2xl bg-muted"
+				/>
+			)}
+		</motion.div>
 	);
 }
 
 export function LocationRevealCard({
 	index,
 	className = "",
+	showBackground = false,
 	children,
 }: {
 	index: number;
 	className?: string;
+	showBackground?: boolean;
 	children: ReactNode;
 }) {
-	const progress = useContext(Progress)!;
+	const { progress, showGlobe } = useContext(Progress)!;
 	const start = 0.72 + index * 0.04;
 	const shellOpacity = useTransform(progress, [start, start + 0.04], [0, 1]);
 	const opacity = useTransform(
@@ -425,18 +523,92 @@ export function LocationRevealCard({
 		[0.87 + index * 0.02, 0.95 + index * 0.02],
 		[0, 1],
 	);
+
+	if (!showGlobe) {
+		return (
+			<CompactScrollCard className={className} showBackground={showBackground}>
+				{children}
+			</CompactScrollCard>
+		);
+	}
+
 	return (
-		<motion.div className={`locations-card-shell grid min-w-0 ${className}`} style={{ opacity: shellOpacity }}>
+		<motion.div
+			className={`locations-card-shell grid min-w-0 ${className}`}
+			style={{ opacity: shellOpacity }}
+		>
 			<motion.div
 				className="locations-final relative z-1 col-start-1 row-start-1 grid min-w-0"
 				style={{ opacity }}
 			>
 				{children}
 			</motion.div>
-			<div
-				aria-hidden="true"
-				className="locations-placeholder pointer-events-none col-start-1 row-start-1 rounded-2xl bg-muted"
-			/>
+			{showBackground && (
+				<div
+					aria-hidden="true"
+					className="locations-placeholder pointer-events-none col-start-1 row-start-1 rounded-2xl bg-muted"
+				/>
+			)}
 		</motion.div>
+	);
+}
+
+export function LocationsSectionReveal({
+	children,
+	className,
+}: {
+	children: ReactNode;
+	className?: string;
+}) {
+	const headerRef = useRef<HTMLElement>(null);
+	const { scrollYProgress } = useScroll({
+		target: headerRef,
+		offset: ["start 92%", "start 65%"],
+	});
+
+	return (
+		<section
+			aria-labelledby="locations-heading"
+			className={cn(
+				"locations-reveal relative bg-surface text-foreground",
+				className,
+			)}
+			data-locations-motion=""
+		>
+			<motion.header
+				ref={headerRef}
+				className="locations-heading locations-final mx-auto flex max-w-3xl flex-col gap-3 px-2.5 pt-6 text-center sm:gap-4 md:pt-8 lg:pt-12 xl:pt-16 2xl:pt-20"
+				style={{ opacity: scrollYProgress }}
+			>
+				<h2
+					id="locations-heading"
+					className="text-2xl leading-tight font-extrabold tracking-tight text-secondary md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl"
+				>
+					Strategic Locations{" "}
+					<span className="text-primary">Across India</span>
+				</h2>
+				<p className="text-base leading-relaxed text-foreground md:text-lg">
+					Unified physical infrastructure powering integrated media buying,
+					multi-city releasing, and PR across key enterprise and growth
+					corridors.
+				</p>
+			</motion.header>
+			{children}
+		</section>
+	);
+}
+
+export function LocationsCardReveal({
+	className = "",
+	children,
+}: {
+	index: number;
+	className?: string;
+	children: ReactNode;
+}) {
+	return (
+		<CompactScrollCard className={className} showBackground>
+			{children}
+		</CompactScrollCard>
 	);
 }

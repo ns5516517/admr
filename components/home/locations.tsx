@@ -1,5 +1,5 @@
 import anthurium from "@/public/anthurium-noida.jpg";
-import { LocationsReveal, LocationRevealCard } from "./locations-reveal";
+import { LocationsSectionReveal, LocationsCardReveal } from "./locations-reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -256,21 +256,24 @@ function HeadquartersCard() {
 	);
 }
 
-export default function Locations() {
+export default function Locations({className}:{className?: string}) {
 	return (
-		<LocationsReveal>
+		<LocationsSectionReveal className={className}>
 			<div className="@container/locations container mx-auto px-2.5 py-6 md:py-8 lg:py-12 xl:py-16 2xl:py-20">
 				<div className="grid gap-4 @min-[40rem]/locations:grid-cols-2 @min-[58rem]/locations:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] @min-[58rem]/locations:grid-rows-2 lg:gap-6">
-					<LocationRevealCard index={0} className="col-span-full @min-[58rem]/locations:col-span-1 @min-[58rem]/locations:row-span-2">
+					<LocationsCardReveal
+						index={0}
+						className="col-span-full @min-[58rem]/locations:col-span-1 @min-[58rem]/locations:row-span-2"
+					>
 						<HeadquartersCard />
-					</LocationRevealCard>
+					</LocationsCardReveal>
 					{hubs.map((hub, index) => (
-						<LocationRevealCard key={hub.name} index={index + 1}>
+						<LocationsCardReveal key={hub.name} index={index + 1}>
 							<RegionalHubCard {...hub} />
-						</LocationRevealCard>
+						</LocationsCardReveal>
 					))}
 				</div>
 			</div>
-		</LocationsReveal>
+		</LocationsSectionReveal>
 	);
 }
