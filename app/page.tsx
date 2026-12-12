@@ -6,10 +6,10 @@ import Choose from "@/components/home/choose";
 import Discipline from "@/components/home/discipline";
 import HomeIntro from "@/components/home/home-intro";
 import HomeSectionStack from "@/components/home/home-section-stack";
-import Locations from "@/components/home/locations";
 import Marketing from "@/components/home/marketing";
 import Media from "@/components/home/media";
 import { siteOpenGraph, siteUrl } from "@/lib/site-metadata";
+import Locations from "@/components/home/locations";
 
 export const metadata: Metadata = siteUrl
 	? {

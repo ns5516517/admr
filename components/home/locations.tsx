@@ -32,27 +32,24 @@ type RegionalHub = {
 	corridor: string;
 	description: string;
 	centralNode: string;
-	stage: string;
 	icon: LucideIcon;
 };
 
 const hubs: RegionalHub[] = [
 	{
-		name: "Lucknow Regional Hub",
-		corridor: "Northern Media Growth Corridor",
+		name: "Branch Office — Lucknow",
+		corridor: "",
 		description:
-			"Dedicated regional bureau for state-level PR, vernacular publication syndication, and campaign execution across Uttar Pradesh and Uttarakhand.",
+			"Dedicated regional acceleration bureau servicing state-level PR, vernacular publication syndication, and high-growth execution across UP & Uttarakhand.",
 		centralNode: "Integrated to Noida HQ",
-		stage: "Site architecture and team finalized",
 		icon: Building2,
 	},
 	{
-		name: "Ahmedabad Regional Hub",
-		corridor: "Western Commercial Corridor",
+		name: "Branch Office — Ahmedabad",
+		corridor: "",
 		description:
-			"Western industrial and corporate advertising desk managing outdoor media scheduling, cinema media circuits, and state campaign rollouts.",
+			"Western industrial & corporate advertising command desk managing outdoor (OOH) media scheduling, cinema media circuits, and state campaign rollouts.",
 		centralNode: "Western Grid Coordination",
-		stage: "Commercial licensing and setup stage",
 		icon: Landmark,
 	},
 ];
@@ -70,7 +67,6 @@ function RegionalHubCard({
 	corridor,
 	description,
 	centralNode,
-	stage,
 	icon,
 }: RegionalHub) {
 	return (
@@ -80,13 +76,13 @@ function RegionalHubCard({
 		>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<LocationIcon icon={icon} />
-				<Badge variant="outline" className="bg-primary/10">
+				{/* <Badge variant="outline" className="bg-primary/10">
 					<span
 						aria-hidden="true"
 						className="size-1.5 rounded-full bg-primary"
 					/>
 					Coming soon
-				</Badge>
+				</Badge> */}
 			</div>
 			<div className="space-y-1">
 				<p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -99,7 +95,7 @@ function RegionalHubCard({
 			<p className="text-sm leading-relaxed text-muted-foreground max-sm:hidden">
 				{description}
 			</p>
-			<dl className="grid gap-2 border-t border-border pt-3 text-sm">
+			<dl className="grid gap-2 border-t border-border pt-3 mt-auto text-sm">
 				<div className="flex flex-wrap justify-between gap-x-3">
 					<dt className="text-muted-foreground">Direct routing</dt>
 					<dd>
@@ -116,13 +112,13 @@ function RegionalHubCard({
 					<dd className="font-semibold">{centralNode}</dd>
 				</div>
 			</dl>
-			<p className="mt-auto flex items-start gap-2 pt-2 text-xs font-semibold">
+			{/* <p className="mt-auto flex items-start gap-2 pt-2 text-xs font-semibold">
 				<ShieldCheck
 					aria-hidden="true"
 					className="size-4 shrink-0 text-primary"
 				/>
 				{stage}
-			</p>
+			</p> */}
 		</Card>
 	);
 }
@@ -151,25 +147,25 @@ function HeadquartersCard() {
 							<Building2 aria-hidden="true" className="shrink-0 text-primary" />
 							Anthurium Business Park · Sector 73
 						</Badge>
-						<Badge>
+						{/* <Badge>
 							<span
 								aria-hidden="true"
 								className="size-1.5 rounded-full bg-current"
 							/>
 							Active HQ
-						</Badge>
+						</Badge> */}
 					</div>
 				</div>
 
 				<div className="space-y-2">
-					<div className="flex flex-wrap items-center gap-2">
+					{/* <div className="flex flex-wrap items-center gap-2">
 						<Badge variant="outline" className="bg-primary/10 text-secondary">
 							Flagship command
 						</Badge>
 						<span className="text-xs font-semibold text-muted-foreground">
 							National Operations Hub
 						</span>
-					</div>
+					</div> */}
 					<h3 className="text-lg leading-tight font-bold tracking-tight sm:text-xl">
 						Corporate Headquarters — Noida (NCR)
 					</h3>
@@ -217,7 +213,7 @@ function HeadquartersCard() {
 					</div>
 				</div>
 
-				<div className="space-y-2">
+				{/* <div className="space-y-2">
 					<p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
 						On-site capabilities
 					</p>
@@ -234,16 +230,16 @@ function HeadquartersCard() {
 							</li>
 						))}
 					</ul>
-				</div>
+				</div> */}
 
-				<footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-					<p className="flex items-start gap-2 text-xs text-muted-foreground">
+				<footer className="mt-auto flex flex-wrap items-center justify-center gap-3 pt-4">
+					{/* <p className="flex items-start gap-2 text-xs text-muted-foreground">
 						<ShieldCheck
 							aria-hidden="true"
 							className="size-4 shrink-0 text-primary"
 						/>
 						ISO 27001 certified command infrastructure
-					</p>
+					</p> */}
 					<Button
 						nativeButton={false}
 						render={

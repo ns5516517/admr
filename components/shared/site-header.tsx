@@ -18,7 +18,7 @@ const links = [
 	{ label: "Digital Marketing", href: "/#digital-marketing" },
 	{ label: "Releasing Agency", href: "/#releasing-agency" },
 	{ label: "Media PR", href: "/#media-pr" },
-	{ label: "Locations", href: "/#locations-heading" },
+	{ label: "Locations", href: "/contact#locations-heading" },
 	{ label: "Start a Campaign", href: "/#campaign-heading" },
 ];
 
