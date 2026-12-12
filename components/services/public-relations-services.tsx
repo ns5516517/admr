@@ -179,12 +179,12 @@ export default function PublicRelationsServices() {
 						<Card className="flex h-full min-w-0 flex-col justify-between gap-6 overflow-hidden rounded-none border border-background/10 bg-page-banner p-6 text-background shadow-xs ring-0">
 							<div className="flex flex-col gap-3">
 								<div className="flex items-center justify-between gap-2">
-									<p className="font-mono text-[11px] font-bold tracking-widest text-emerald uppercase">
+									<p className="font-mono text-[11px] font-bold tracking-widest text-emerald-400 uppercase">
 										{"// Network Beats"}
 									</p>
 									<span
 										aria-hidden="true"
-										className="size-2 rounded-full bg-emerald shadow-[0_0_8px_var(--emerald)]"
+										className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_var(--emerald)]"
 									/>
 								</div>
 
