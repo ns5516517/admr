@@ -1,52 +1,20 @@
 "use client";
 
-import { useRef, useSyncExternalStore, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+	createContext,
+	useContext,
+	useRef,
+	type ReactNode,
+} from "react";
+import {
+	motion,
+	useReducedMotion,
+	useScroll,
+	useTransform,
+	type MotionValue,
+} from "motion/react";
 
-const desktopMediaQuery = "(min-width: 64rem)";
-const tabletMediaQuery = "(min-width: 48rem)";
-
-const subscribeMedia = (query: string) => (callback: () => void) => {
-	const media = window.matchMedia(query);
-	media.addEventListener("change", callback);
-	return () => media.removeEventListener("change", callback);
-};
-
-const subscribeDesktop = subscribeMedia(desktopMediaQuery);
-const subscribeTablet = subscribeMedia(tabletMediaQuery);
-const isDesktopViewport = () => window.matchMedia(desktopMediaQuery).matches;
-const isTabletViewport = () => window.matchMedia(tabletMediaQuery).matches;
-const serverFalse = () => false;
-
-export function useViewportTier() {
-	const isDesktop = useSyncExternalStore(
-		subscribeDesktop,
-		isDesktopViewport,
-		serverFalse,
-	);
-	const isTablet = useSyncExternalStore(
-		subscribeTablet,
-		isTabletViewport,
-		serverFalse,
-	);
-	return { isDesktop, isTablet };
-}
-
-export function getServiceGridStaggerStep(
-	index: number,
-	isDesktop: boolean,
-	isTablet: boolean,
-) {
-	if (index === 0) return 0;
-	if (isDesktop) {
-		if (index <= 2) return index - 1;
-		return (index - 3) % 3;
-	}
-	if (isTablet) {
-		return (index - 1) % 2;
-	}
-	return 0;
-}
+const StaggerGridContext = createContext<MotionValue<number> | null>(null);
 
 export function ScrollReveal({
 	children,
@@ -77,14 +45,67 @@ export function ScrollReveal({
 	);
 }
 
-export function ScrollStaggerItem({
-	staggerStep = 0,
-	yOffset = 24,
+export function ScrollStaggerGrid({
+	children,
+	className,
+}: {
+	children: ReactNode;
+	className?: string;
+}) {
+	const gridRef = useRef<HTMLDivElement>(null);
+	const { scrollYProgress } = useScroll({
+		target: gridRef,
+		offset: ["start 92%", "end 78%"],
+	});
+
+	return (
+		<StaggerGridContext.Provider value={scrollYProgress}>
+			<div ref={gridRef} className={className}>
+				{children}
+			</div>
+		</StaggerGridContext.Provider>
+	);
+}
+
+function GridStaggeredItem({
+	index,
+	total,
+	progress,
+	yOffset,
 	className,
 	children,
 }: {
-	staggerStep?: number;
-	yOffset?: number;
+	index: number;
+	total: number;
+	progress: MotionValue<number>;
+	yOffset: number;
+	className?: string;
+	children: ReactNode;
+}) {
+	const prefersReducedMotion = useReducedMotion();
+	const span = total <= 1 ? 1 : 0.32;
+	const start = total <= 1 ? 0 : (index / (total - 1)) * (1 - span);
+	const end = Math.min(start + span, 1);
+
+	const opacity = useTransform(progress, [start, end], [0, 1]);
+	const y = useTransform(progress, [start, end], [yOffset, 0]);
+
+	return (
+		<motion.div
+			className={className}
+			style={prefersReducedMotion ? undefined : { opacity, y }}
+		>
+			{children}
+		</motion.div>
+	);
+}
+
+function StandaloneScrollItem({
+	yOffset,
+	className,
+	children,
+}: {
+	yOffset: number;
 	className?: string;
 	children: ReactNode;
 }) {
@@ -94,11 +115,8 @@ export function ScrollStaggerItem({
 		target: itemRef,
 		offset: ["start 94%", "start 55%"],
 	});
-
-	const start = staggerStep * 0.16;
-	const end = Math.min(start + 0.58, 1);
-	const opacity = useTransform(scrollYProgress, [start, end], [0, 1]);
-	const y = useTransform(scrollYProgress, [start, end], [yOffset, 0]);
+	const opacity = useTransform(scrollYProgress, [0, 0.7], [0, 1]);
+	const y = useTransform(scrollYProgress, [0, 0.7], [yOffset, 0]);
 
 	return (
 		<motion.div
@@ -108,5 +126,41 @@ export function ScrollStaggerItem({
 		>
 			{children}
 		</motion.div>
+	);
+}
+
+export function ScrollStaggerItem({
+	index = 0,
+	total = 1,
+	yOffset = 24,
+	className,
+	children,
+}: {
+	index?: number;
+	total?: number;
+	yOffset?: number;
+	className?: string;
+	children: ReactNode;
+}) {
+	const progress = useContext(StaggerGridContext);
+
+	if (progress) {
+		return (
+			<GridStaggeredItem
+				index={index}
+				total={total}
+				progress={progress}
+				yOffset={yOffset}
+				className={className}
+			>
+				{children}
+			</GridStaggeredItem>
+		);
+	}
+
+	return (
+		<StandaloneScrollItem yOffset={yOffset} className={className}>
+			{children}
+		</StandaloneScrollItem>
 	);
 }

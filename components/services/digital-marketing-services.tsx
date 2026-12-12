@@ -2,9 +2,8 @@
 
 import {
 	ScrollReveal,
+	ScrollStaggerGrid,
 	ScrollStaggerItem,
-	getServiceGridStaggerStep,
-	useViewportTier,
 } from "@/components/shared/scroll-stagger";
 import SectionHeading from "@/components/shared/section-heading";
 import {
@@ -84,8 +83,6 @@ const performanceMarketingItems: ServiceCardItem[] = [
 ];
 
 export default function DigitalMarketingServices() {
-	const { isDesktop, isTablet } = useViewportTier();
-
 	return (
 		<section
 			id="services"
@@ -116,21 +113,18 @@ export default function DigitalMarketingServices() {
 						Performance Marketing Ecosystem
 					</h3>
 
-					<div className="grid grid-cols-1 gap-5 md:grid-cols-6 md:gap-6">
+					<ScrollStaggerGrid className="grid grid-cols-1 gap-5 md:grid-cols-6 md:gap-6">
 						{performanceMarketingItems.map(({ className, ...item }, index) => (
 							<ScrollStaggerItem
 								key={item.title}
-								staggerStep={getServiceGridStaggerStep(
-									index,
-									isDesktop,
-									isTablet,
-								)}
+								index={index}
+								total={performanceMarketingItems.length}
 								className={className}
 							>
 								<ServiceCard {...item} />
 							</ScrollStaggerItem>
 						))}
-					</div>
+					</ScrollStaggerGrid>
 				</div>
 			</div>
 		</section>

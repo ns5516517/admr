@@ -17,8 +17,8 @@ import {
 } from "lucide-react";
 import {
 	ScrollReveal,
+	ScrollStaggerGrid,
 	ScrollStaggerItem,
-	useViewportTier,
 } from "@/components/shared/scroll-stagger";
 import SectionHeading from "@/components/shared/section-heading";
 import agencyImg from "@/public/agency.webp";
@@ -81,7 +81,6 @@ const capabilities: AwarenessCapability[] = [
 export default function BrandAwarenessShowcase() {
 	const boxRef = useRef<HTMLDivElement>(null);
 	const prefersReducedMotion = useReducedMotion();
-	const { isTablet } = useViewportTier();
 
 	const { scrollYProgress } = useScroll({
 		target: boxRef,
@@ -166,11 +165,12 @@ export default function BrandAwarenessShowcase() {
 						</h3>
 					</motion.div>
 
-					<div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4">
+					<ScrollStaggerGrid className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4">
 						{capabilities.map(({ title, description, icon: Icon }, index) => (
 							<ScrollStaggerItem
 								key={title}
-								staggerStep={isTablet ? index % 2 : 0}
+								index={index}
+								total={capabilities.length}
 								yOffset={18}
 								className="grid min-w-0"
 							>
@@ -189,7 +189,7 @@ export default function BrandAwarenessShowcase() {
 								</div>
 							</ScrollStaggerItem>
 						))}
-					</div>
+					</ScrollStaggerGrid>
 				</motion.div>
 			</div>
 		</section>
