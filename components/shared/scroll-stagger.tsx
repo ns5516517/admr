@@ -4,6 +4,7 @@ import {
 	createContext,
 	useContext,
 	useRef,
+	useSyncExternalStore,
 	type ReactNode,
 } from "react";
 import {
@@ -15,6 +16,15 @@ import {
 } from "motion/react";
 
 const StaggerGridContext = createContext<MotionValue<number> | null>(null);
+
+const mobileQuery = "(max-width: 47.999rem)";
+const subscribeMobile = (callback: () => void) => {
+	const media = window.matchMedia(mobileQuery);
+	media.addEventListener("change", callback);
+	return () => media.removeEventListener("change", callback);
+};
+const isMobileViewport = () => window.matchMedia(mobileQuery).matches;
+const serverFalse = () => false;
 
 export function ScrollReveal({
 	children,
@@ -113,10 +123,10 @@ function StandaloneScrollItem({
 	const prefersReducedMotion = useReducedMotion();
 	const { scrollYProgress } = useScroll({
 		target: itemRef,
-		offset: ["start 94%", "start 55%"],
+		offset: ["start 95%", "start 50%"],
 	});
-	const opacity = useTransform(scrollYProgress, [0, 0.7], [0, 1]);
-	const y = useTransform(scrollYProgress, [0, 0.7], [yOffset, 0]);
+	const opacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
+	const y = useTransform(scrollYProgress, [0, 1], [yOffset, 0]);
 
 	return (
 		<motion.div
@@ -143,8 +153,13 @@ export function ScrollStaggerItem({
 	children: ReactNode;
 }) {
 	const progress = useContext(StaggerGridContext);
+	const isMobile = useSyncExternalStore(
+		subscribeMobile,
+		isMobileViewport,
+		serverFalse,
+	);
 
-	if (progress) {
+	if (progress && !isMobile) {
 		return (
 			<GridStaggeredItem
 				index={index}
