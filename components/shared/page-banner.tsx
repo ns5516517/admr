@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentProps } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +15,7 @@ export type PageBannerAction = Omit<
 > & {
 	label: string;
 	href?: string;
-	icon?: LucideIcon;
+	icon?: ReactNode;
 };
 
 export type PageBannerProps = {
@@ -76,12 +75,12 @@ export default function PageBanner({
 			<motion.div
 				aria-hidden="true"
 				{...glowEnter}
-				className="pointer-events-none absolute top-1/2 left-1/2 size-120 translate-x-[-65%] -translate-y-1/2 rounded-full bg-primary/1 blur-[140px]"
+				className="pointer-events-none absolute top-1/2 left-1/2 size-120 translate-x-[-65%] -translate-y-1/2 rounded-full bg-secondary/20 blur-[140px]"
 			/>
 			<motion.div
 				aria-hidden="true"
 				{...glowEnter}
-				className="pointer-events-none absolute top-1/2 left-1/2 size-110 translate-x-[-25%] -translate-y-1/2 rounded-full bg-secondary/1 blur-[140px]"
+				className="pointer-events-none absolute top-1/2 left-1/2 size-110 translate-x-[-25%] -translate-y-1/2 rounded-full bg-primary/15 blur-[140px]"
 			/>
 
 			<div className="container relative mx-auto flex flex-col items-center gap-6 px-3 text-center">
@@ -115,7 +114,7 @@ export default function PageBanner({
 							{heading && (
 								<motion.h1
 									{...enter(0.14)}
-									className="max-w-4xl text-balance text-2xl leading-tight font-extrabold tracking-tight text-foreground md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl"
+									className="max-w-4xl text-balance text-2xl leading-tight font-extrabold tracking-tight text-background md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl"
 								>
 									{heading}
 									{highlight && (
@@ -145,7 +144,7 @@ export default function PageBanner({
 									({
 										label,
 										href,
-										icon: Icon,
+										icon,
 										variant = "default",
 										size = "xl",
 										className: actionClassName,
@@ -161,9 +160,7 @@ export default function PageBanner({
 											{...buttonProps}
 										>
 											{label}
-											{Icon && (
-												<Icon aria-hidden="true" data-icon="inline-end" />
-											)}
+											{icon}
 										</Button>
 									),
 								)}
