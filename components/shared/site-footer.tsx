@@ -49,18 +49,17 @@ export default function SiteFooter() {
 						))}
 					</nav>
 				</div>
-				<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-4 text-xs text-muted-foreground">
+				<div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-border pt-4 text-xs text-muted-foreground">
 					<p className="uppercase">
-						© {new Date().getFullYear()} ADMR Technologies. Architectural Media &amp; Intelligence.
-						All rights reserved.
+						© {new Date().getFullYear()} ADMR Technologies. All rights reserved.
 					</p>
-					<ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+					{/* <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
 						<li className="inline-flex items-center gap-2">
 							<span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-success" />
 							All Media Networks Operational
 						</li>
 						<li>ISO 9001:{new Date().getFullYear()} Certified Media Partner</li>
-					</ul>
+					</ul> */}
 				</div>
 			</div>
 		</footer>

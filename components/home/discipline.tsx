@@ -27,7 +27,7 @@ const Discipline = () => {
 							MULTI-AXIS 3D GYROSCOPE ACTIVE
 						</Badge> */}
 						<SectionHeading as="h3" highlight="Unified Mastery.">
-							Four Disciplines.
+							Six Disciplines.
 						</SectionHeading>
 						<p className="xl:text-2xl lg:text-xl md:text-lg font-normal text-accent-foreground max-w-182.5 text-center">
 							Bridging traditional heavyweight release channels with algorithmic

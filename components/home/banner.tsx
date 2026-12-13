@@ -19,19 +19,18 @@ const Banner = () => {
 						</Badge> */}
 						<div className="flex flex-col gap-4">
 							<h1 className="font-extrabold 2xl:text-6xl xl:text-5xl lg:text-4xl text-3xl">
-								Architecting{" "}
+								One Company{" "}
 								<span className="font-medium italic bg-primary/22 [text-box:trim-both_cap_text] text-[oklch(from_var(--primary)_l_calc(c*0.41)_h)]">
-									High-Impact
+									Six Verticals
 								</span>
 							</h1>
 							<h2 className="font-extrabold 2xl:text-6xl xl:text-5xl lg:text-4xl text-3xl text-primary">
-								Media, Advertising & Performance
+								Complete Marketing Solutions
 							</h2>
 							<p className="2xl:text-2xl lg:text-xl md:text-lg text-sm text-background/70 max-w-210.75">
 								ADMR Technologies is an integrated media and marketing solutions
-								powerhouse delivering end-to-end impact across global and
-								regional media landscapes. From strategic buys and physical
-								releases to high-velocity digital conversions and prestige PR.
+								company delivering end-to-end marketing, advertising and brand
+								communication services.
 							</p>
 						</div>
 						<div className="flex flex-wrap gap-2">
