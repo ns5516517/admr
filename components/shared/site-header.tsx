@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Logo from "./logo";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -12,14 +14,19 @@ import {
 	SheetTrigger,
 } from "@/components/ui/sheet";
 
-const links = [
+const mainLinks = [
 	{ label: "Home", href: "/" },
-	{ label: "Media Buying", href: "/#media-buying" },
-	{ label: "Digital Marketing", href: "/#digital-marketing" },
-	{ label: "Releasing Agency", href: "/#releasing-agency" },
-	{ label: "Media PR", href: "/#media-pr" },
-	{ label: "Locations", href: "/contact#locations-heading" },
-	{ label: "Start a Campaign", href: "/contact#campaign-heading" },
+	{ label: "About Us", href: "/about" },
+	{ label: "Contact Us", href: "/contact" },
+];
+
+const serviceLinks = [
+	{ label: "Digital Marketing", href: "/services/digital-marketing" },
+	{ label: "Brand Strategy", href: "/services/brand-strategy" },
+	{ label: "Media Planning", href: "/services/media-planning" },
+	{ label: "Public Relation", href: "/services/public-relation" },
+	{ label: "Celebrity / Influencer", href: "/services/celebrity-influencer" },
+	{ label: "Events Management", href: "/services/events-management" },
 ];
 
 function SocialIcons() {
@@ -96,6 +103,7 @@ function SocialIcons() {
 
 export default function SiteHeader() {
 	const [open, setOpen] = useState(false);
+	const pathname = usePathname();
 	return (
 		<header className="dark absolute w-full z-10 flex h-16 shrink-0 items-center justify-between px-2 text-foreground sm:px-3">
 			<div className="flex items-center gap-2 sm:gap-3">
@@ -128,18 +136,42 @@ export default function SiteHeader() {
 						</SheetHeader>
 						<nav
 							aria-label="Main navigation"
-							className="flex flex-col gap-1 px-4 pb-6"
+							className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-6"
 						>
-							{links.map(({ label, href }) => (
-								<Link
-									key={href}
-									href={href}
-									onClick={() => setOpen(false)}
-									className="rounded-lg px-3 py-3 text-base font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
-								>
-									{label}
-								</Link>
-							))}
+							<div className="flex flex-col gap-1">
+								{mainLinks.map(({ label, href }) => (
+									<Link
+										key={href}
+										href={href}
+										onClick={() => setOpen(false)}
+										className={cn(
+											"rounded-lg px-3 py-2.5 text-base font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary",
+											pathname === href && "bg-muted text-primary",
+										)}
+									>
+										{label}
+									</Link>
+								))}
+							</div>
+
+							<div className="flex flex-col gap-1 border-t border-border pt-4">
+								<p className="px-3 pb-1 text-xs font-extrabold tracking-widest text-muted-foreground uppercase">
+									Services
+								</p>
+								{serviceLinks.map(({ label, href }) => (
+									<Link
+										key={href}
+										href={href}
+										onClick={() => setOpen(false)}
+										className={cn(
+											"rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary",
+											pathname === href && "bg-muted text-primary",
+										)}
+									>
+										{label}
+									</Link>
+								))}
+							</div>
 						</nav>
 					</SheetContent>
 				</Sheet>
